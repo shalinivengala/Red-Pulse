@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import {
   Heart, Search, Shield, Zap, Users, MapPin,
   ChevronDown, ArrowRight, Activity, Database,
-  Lock, TrendingUp, Award, Clock, Globe,
+  TrendingUp, Award, Clock, Globe,
 } from 'lucide-react';
 import BloodDrops3D from '../../components/BloodDrops3D';
 import BloodCompatibilityWheel from '../../components/BloodCompatibilityWheel';
@@ -75,12 +75,7 @@ const features = [
     color: 'from-pink-600 to-red-700', glow: 'rgba(219,39,119,0.4)',
     badge: 'ML Forecast', badgeColor: 'bg-pink-900/50 text-pink-300',
   },
-  {
-    icon: Lock, title: 'Blockchain Ledger',
-    desc: 'Every donation recorded on Polygon testnet. Tamper-proof donation history with donor reputation scores.',
-    color: 'from-red-500 to-rose-700', glow: 'rgba(244,63,94,0.35)',
-    badge: 'Polygon Chain', badgeColor: 'bg-red-900/50 text-red-300',
-  },
+
   {
     icon: Shield, title: 'Verified Donors',
     desc: 'Aadhaar-based KYC verification, medical eligibility checks, and admin approval ensures 100% trusted connections.',
@@ -131,12 +126,12 @@ const steps = [
   },
   {
     step: '03', title: 'Real-Time Coordination',
-    desc: 'Accept via push notification, track donor live on map, and confirm donation with blockchain verification.',
+    desc: 'Accept via push notification, track donor live on map, and confirm donation.',
     icon: '📱', color: 'from-rose-500 to-pink-700',
   },
   {
     step: '04', title: 'Save a Life',
-    desc: 'Donation recorded on-chain, reputation score updated, and you earn your Life Saver badge. 🎉',
+    desc: 'Donation recorded, reputation score updated, and you earn your Life Saver badge. 🎉',
     icon: '❤️', color: 'from-red-500 to-rose-600',
   },
 ];

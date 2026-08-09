@@ -21,7 +21,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
-import ledgerRoutes from './routes/ledgerRoutes.js';
+
 
 process.on('unhandledRejection', (err) => {
   console.error('💥 UNHANDLED REJECTION!', err?.message || err);
@@ -63,7 +63,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/analytics', analyticsRoutes);
-app.use('/api/ledger', ledgerRoutes);
+
 
 app.use(notFound);
 app.use(errorHandler);

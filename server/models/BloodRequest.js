@@ -30,10 +30,7 @@ const bloodRequestSchema = new mongoose.Schema(
     notes: { type: String, default: '' },
     isSOS: { type: Boolean, default: false },
 
-    // Blockchain anchoring (hash only)
-    ledgerHash: { type: String, default: '' },
-    ledgerTxId: { type: String, default: '' },
-    ledgerAnchoredAt: { type: Date, default: null },
+
   },
   { timestamps: true }
 );

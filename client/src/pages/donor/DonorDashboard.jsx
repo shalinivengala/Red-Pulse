@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import BlockchainCertificateBadge from '../../components/BlockchainCertificateBadge';
+
 import api from '../../services/api';
 import { getSocket } from '../../services/socket';
 import { LayoutDashboard, User, Clock, Heart, Bell, Download, Award, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
@@ -132,7 +132,7 @@ const DonorDashboard = () => {
                 {pendingDonations.length} donation{pendingDonations.length > 1 ? 's' : ''} awaiting patient verification
               </p>
               <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5">
-                Once verified by the patient, your donation count will increase and your certificate will be blockchain-anchored.
+                Once verified by the patient, your donation count will increase and your certificate will be ready.
               </p>
             </div>
           </div>
@@ -176,19 +176,7 @@ const DonorDashboard = () => {
                       </button>
                     </div>
                   </div>
-                  {/* Expandable blockchain badge */}
-                  {expandedCert === d._id && (
-                    <div className="p-3 border-t dark:border-gray-700">
-                      <BlockchainCertificateBadge
-                        blockchainData={d.blockchainData}
-                        ledgerTxId={d.ledgerTxId}
-                        ledgerHash={d.ledgerHash}
-                        ledgerAnchoredAt={d.ledgerAnchoredAt}
-                        certificateId={d.certificateId}
-                        donationId={d._id}
-                      />
-                    </div>
-                  )}
+
                 </div>
               ))}
             </div>

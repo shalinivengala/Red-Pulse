@@ -4,7 +4,7 @@ import LoadingSpinner from '../../components/LoadingSpinner';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { formatDate, getStatusColor } from '../../utils/constants';
-import { LayoutDashboard, Users, FileText, BarChart3, Download, Trash2, Shield } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, BarChart3, Download, Trash2 } from 'lucide-react';
 
 const sidebarLinks = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -12,7 +12,6 @@ const sidebarLinks = [
   { to: '/admin/requests', label: 'Requests', icon: FileText },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/admin/reports', label: 'Reports', icon: Download },
-  { to: '/admin/blockchain', label: 'Blockchain', icon: Shield },
 ];
 
 const AdminRequests = () => {

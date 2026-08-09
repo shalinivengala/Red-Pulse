@@ -4,7 +4,7 @@ import Donor from '../models/Donor.js';
 import { rankDonors, calculateEmergencyPriority } from '../utils/aiRanking.js';
 import { createNotification, notifyNearbyDonors } from '../services/notificationService.js';
 import { logActivity } from '../services/activityService.js';
-import { computeCanonicalEventHash, anchorHash } from '../services/blockchainLedgerService.js';
+
 
 
 export const createRequest = async (req, res) => {
@@ -37,36 +37,7 @@ export const createRequest = async (req, res) => {
       await request.save();
     }
 
-    // Anchor ledger hash (local dev chain simulation)
-    try {
-      const timestamp = Date.now();
-      const ledgerEvent = {
-        eventType: 'REQUEST_CREATED',
-        recordType: 'BloodRequest',
-        recordId: request._id,
-        actorId: req.user._id,
-        payload: {
-          bloodGroup: request.bloodGroup,
-          units: request.units,
-          hospital: request.hospital,
-          location: request.location,
-          urgency: request.urgency,
-          requiredDate: request.requiredDate,
-          status: request.status,
-        },
-        timestamp,
-      };
 
-      const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-      const { chainTxId } = await anchorHash({ ledgerHash });
-
-      request.ledgerHash = ledgerHash;
-      request.ledgerTxId = chainTxId;
-      request.ledgerAnchoredAt = new Date(timestamp);
-      await request.save();
-    } catch (e) {
-      console.warn('Ledger anchoring failed (request create):', e.message);
-    }
 
     await logActivity(req.user._id, 'CREATE_REQUEST', `Blood request ${request._id}`, req.ip);
     io?.emit('new_request', request);
@@ -133,34 +104,7 @@ export const updateRequest = async (req, res) => {
       });
     }
 
-    // If status changes to accepted, anchor it and save in one go
-    if (req.body.status === 'accepted') {
-      try {
-        const timestamp = Date.now();
-        const ledgerEvent = {
-          eventType: 'REQUEST_ACCEPTED',
-          recordType: 'BloodRequest',
-          recordId: request._id,
-          actorId: req.user._id,
-          payload: {
-            status: request.status,
-            acceptedBy: request.acceptedBy,
-            units: request.units,
-            bloodGroup: request.bloodGroup,
-          },
-          timestamp,
-        };
 
-        const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-        const { chainTxId } = await anchorHash({ ledgerHash });
-
-        request.ledgerHash = ledgerHash;
-        request.ledgerTxId = chainTxId;
-        request.ledgerAnchoredAt = new Date(timestamp);
-      } catch (e) {
-        console.warn('Ledger anchoring failed (request accept):', e.message);
-      }
-    }
 
     // Single save covers both the field updates and any ledger fields set above
     await request.save();
@@ -199,33 +143,6 @@ export const acceptRequest = async (req, res) => {
     request.status = 'accepted';
     request.acceptedBy = req.user._id;
     await request.save();
-
-    const timestamp = Date.now();
-    try {
-      const ledgerEvent = {
-        eventType: 'REQUEST_ACCEPTED',
-        recordType: 'BloodRequest',
-        recordId: request._id,
-        actorId: req.user._id,
-        payload: {
-          status: request.status,
-          acceptedBy: request.acceptedBy,
-          units: request.units,
-          bloodGroup: request.bloodGroup,
-        },
-        timestamp,
-      };
-
-      const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-      const { chainTxId } = await anchorHash({ ledgerHash });
-
-      request.ledgerHash = ledgerHash;
-      request.ledgerTxId = chainTxId;
-      request.ledgerAnchoredAt = new Date(timestamp);
-      await request.save();
-    } catch (e) {
-      console.warn('Ledger anchoring failed (request accept):', e.message);
-    }
 
     const io = req.app.get('io');
     await createNotification(io, {

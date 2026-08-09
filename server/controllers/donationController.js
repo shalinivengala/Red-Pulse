@@ -3,10 +3,10 @@ import Donor from '../models/Donor.js';
 import BloodRequest from '../models/BloodRequest.js';
 import User from '../models/User.js';
 import PDFDocument from 'pdfkit';
-import QRCode from 'qrcode';
+
 import { createNotification } from '../services/notificationService.js';
 import { logActivity } from '../services/activityService.js';
-import { computeCanonicalEventHash, anchorHash } from '../services/blockchainLedgerService.js';
+
 
 // ---------------------------------------------------------------------------
 // CREATE DONATION (Step 1 — patient confirms donation occurred, status=pending)
@@ -43,38 +43,7 @@ export const createDonation = async (req, res) => {
       verificationStatus: 'pending',
     });
 
-    // Anchor an initial ledger event (creation)
-    try {
-      const timestamp = Date.now();
-      const ledgerEvent = {
-        eventType: 'DONATION_CREATED',
-        recordType: 'Donation',
-        recordId: donation._id,
-        actorId: req.user._id,
-        payload: {
-          donorId: donation.donorId,
-          recipientId: donation.recipientId,
-          requestId: donation.requestId,
-          bloodGroup: donation.bloodGroup,
-          units: donation.units,
-          hospital: donation.hospital,
-          date: donation.date,
-          certificateId: donation.certificateId,
-          verificationStatus: 'pending',
-        },
-        timestamp,
-      };
 
-      const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-      const { chainTxId } = await anchorHash({ ledgerHash });
-
-      donation.ledgerHash = ledgerHash;
-      donation.ledgerTxId = chainTxId;
-      donation.ledgerAnchoredAt = new Date(timestamp);
-      await donation.save();
-    } catch (e) {
-      console.warn('Ledger anchoring failed (donation create):', e.message);
-    }
 
     // Notify donor that a donation has been recorded (awaiting verification)
     try {
@@ -147,59 +116,13 @@ export const verifyDonation = async (req, res) => {
       await BloodRequest.findByIdAndUpdate(donation.requestId, { status: 'completed' });
     }
 
-    // --- Anchor VERIFIED event to blockchain ---
-    let blockchainData = {
-      eventType: 'DONATION_VERIFIED',
-      certificateId: donation.certificateId,
-      anchoredAt: verifiedAt,
-      txId: '',
-      hash: '',
-    };
-
-    try {
-      const timestamp = verifiedAt.getTime();
-      const ledgerEvent = {
-        eventType: 'DONATION_VERIFIED',
-        recordType: 'Donation',
-        recordId: donation._id,
-        actorId: req.user._id,
-        payload: {
-          certificateId: donation.certificateId,
-          donorId: donation.donorId._id || donation.donorId,
-          patientId: req.user._id,
-          bloodGroup: donation.bloodGroup,
-          units: donation.units,
-          hospital: donation.hospital,
-          verifiedAt: verifiedAt.toISOString(),
-        },
-        timestamp,
-      };
-
-      const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-      const { chainTxId } = await anchorHash({ ledgerHash });
-
-      blockchainData.txId = chainTxId;
-      blockchainData.hash = ledgerHash;
-
-      donation.ledgerHash = ledgerHash;
-      donation.ledgerTxId = chainTxId;
-      donation.ledgerAnchoredAt = verifiedAt;
-      donation.blockchainData = blockchainData;
-      await donation.save();
-    } catch (e) {
-      console.warn('Ledger anchoring failed (donation verify):', e.message);
-      // Still save partial blockchain data even if anchoring failed
-      donation.blockchainData = blockchainData;
-      await donation.save();
-    }
-
     // --- Notify donor: donation verified, certificate ready ---
     try {
       const io = req.app.get('io');
       await createNotification(io, {
         userId: donation.donorId._id || donation.donorId,
         title: '🎉 Donation Verified! Certificate Ready',
-        message: `Your blood donation (${donation.bloodGroup}, ${donation.units} unit(s) at ${donation.hospital}) has been verified by the patient. Certificate ID: ${donation.certificateId} — anchored on blockchain.`,
+        message: `Your blood donation (${donation.bloodGroup}, ${donation.units} unit(s) at ${donation.hospital}) has been verified by the patient. Certificate ID: ${donation.certificateId}`,
         type: 'completion',
         relatedId: donation._id,
       });
@@ -209,7 +132,6 @@ export const verifyDonation = async (req, res) => {
         io?.to(donation.requestId.toString()).emit('donation_verified', {
           donationId: donation._id,
           certificateId: donation.certificateId,
-          blockchainData,
         });
       }
     } catch (e) {
@@ -275,8 +197,7 @@ export const getCertificate = async (req, res) => {
     }
 
     // Generate a QR Code representing verification link
-    const verifyUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/admin/blockchain?verifyType=donation&verifyId=${donation._id}`;
-    const qrBuffer = await QRCode.toBuffer(verifyUrl, { width: 100 });
+
 
     const doc = new PDFDocument({
       size: 'A4',
@@ -340,24 +261,11 @@ export const getCertificate = async (req, res) => {
        .fillColor('#15803d')
        .text(`✓ Verified by patient on ${new Date(donation.verifiedAt).toLocaleDateString()}`, { align: 'center' });
 
-    // Blockchain anchoring details (tamper proof verification)
+    // Certificate details footer
     doc.fontSize(10)
        .fillColor('#6b7280')
-       .text(`Certificate ID: ${donation.certificateId}`, 50, doc.page.height - 145);
+       .text(`Certificate ID: ${donation.certificateId}`, 50, doc.page.height - 100);
 
-    const txHash = donation.ledgerTxId || donation.blockchainData?.txId || 'N/A (Simulated)';
-    doc.fontSize(9)
-       .fillColor('#6b7280')
-       .text(`Blockchain Transaction Hash:`, 50, doc.page.height - 125);
-    doc.fillColor('#374151')
-       .text(`${txHash}`, 50, doc.page.height - 110, { width: 450 });
-
-    // Embed QR Code
-    doc.image(qrBuffer, doc.page.width - 150, doc.page.height - 160, { width: 100 });
-    
-    doc.fontSize(8)
-       .fillColor('#6b7280')
-       .text('Scan to Verify on Blockchain', doc.page.width - 160, doc.page.height - 55, { width: 120, align: 'center' });
 
     // Signatures placeholders
     doc.fontSize(11)

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import BlockchainCertificateBadge from '../../components/BlockchainCertificateBadge';
+
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../utils/constants';
-import { LayoutDashboard, User, Clock, Heart, Bell, Download, ShieldCheck, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { LayoutDashboard, User, Clock, Heart, Bell, Download, ShieldCheck, AlertCircle } from 'lucide-react';
 
 const sidebarLinks = [
   { to: '/donor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -18,8 +18,6 @@ const sidebarLinks = [
 const DonorHistory = () => {
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [expandedChain, setExpandedChain] = useState(null);
-
   useEffect(() => {
     api.get('/donations').then(({ data }) => setDonations(data.donations || [])).finally(() => setLoading(false));
   }, []);
@@ -111,13 +109,6 @@ const DonorHistory = () => {
                           >
                             <Download className="w-3.5 h-3.5" /> PDF
                           </button>
-                          <button
-                            onClick={() => setExpandedChain(expandedChain === d._id ? null : d._id)}
-                            className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-700 rounded-lg px-2.5 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
-                          >
-                            ⛓ Chain
-                            {expandedChain === d._id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                          </button>
                         </>
                       )}
                       {isPending && (
@@ -129,19 +120,6 @@ const DonorHistory = () => {
                     </div>
                   </div>
 
-                  {/* Expandable blockchain data */}
-                  {expandedChain === d._id && isVerified && (
-                    <div className="px-4 pb-4 pt-0 border-t dark:border-gray-700">
-                      <BlockchainCertificateBadge
-                        blockchainData={d.blockchainData}
-                        ledgerTxId={d.ledgerTxId}
-                        ledgerHash={d.ledgerHash}
-                        ledgerAnchoredAt={d.ledgerAnchoredAt}
-                        certificateId={d.certificateId}
-                        donationId={d._id}
-                      />
-                    </div>
-                  )}
                 </div>
               );
             })}

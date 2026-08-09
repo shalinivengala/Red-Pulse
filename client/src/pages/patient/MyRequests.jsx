@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import MapView from '../../components/MapView';
-import BlockchainCertificateBadge from '../../components/BlockchainCertificateBadge';
+
 import { getSocket } from '../../services/socket';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
@@ -56,7 +56,7 @@ const CertificateModal = ({ donation, onClose }) => {
             </div>
             <div>
               <h2 className="text-lg font-bold">Donation Verified! 🎉</h2>
-              <p className="text-sm text-green-100">Certificate generated &amp; anchored on blockchain</p>
+              <p className="text-sm text-green-100">Certificate generated successfully</p>
             </div>
           </div>
         </div>
@@ -89,15 +89,6 @@ const CertificateModal = ({ donation, onClose }) => {
             </div>
           </div>
 
-          {/* Blockchain section */}
-          <BlockchainCertificateBadge
-            blockchainData={donation.blockchainData}
-            ledgerTxId={donation.ledgerTxId}
-            ledgerHash={donation.ledgerHash}
-            ledgerAnchoredAt={donation.ledgerAnchoredAt}
-            certificateId={donation.certificateId}
-            donationId={donation._id}
-          />
         </div>
 
         {/* Footer */}
@@ -218,7 +209,7 @@ const MyRequests = () => {
     setBusy((p) => ({ ...p, [r._id]: 'verifying' }));
     try {
       const { data } = await api.put(`/donations/${donation._id}/verify`);
-      toast.success('✅ Donation verified! Certificate anchored on blockchain 🎉');
+      toast.success('✅ Donation verified! Certificate ready 🎉');
       setCertificate(data.donation);
       await load();
     } catch (err) {
@@ -266,7 +257,7 @@ const MyRequests = () => {
                         {r.isSOS && <span className="px-2 py-0.5 bg-red-600 text-white text-xs rounded-full">SOS</span>}
                         {isVerifiedDonation && (
                           <span className="flex items-center gap-1 px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-full font-semibold">
-                            <ShieldCheck className="w-3 h-3" /> Blockchain Verified
+                            <ShieldCheck className="w-3 h-3" /> Verified
                           </span>
                         )}
                       </div>
@@ -348,7 +339,7 @@ const MyRequests = () => {
                       <div className="text-sm">
                         <p className="font-semibold text-amber-700 dark:text-amber-400">Donation recorded — awaiting your verification</p>
                         <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5">
-                          Certificate ID: <code className="font-mono">{donationForRequest.certificateId}</code> — Click "Verify &amp; Complete" to finalize and anchor on blockchain.
+                           Certificate ID: <code className="font-mono">{donationForRequest.certificateId}</code> — Click "Verify &amp; Complete" to finalize.
                         </p>
                       </div>
                     </div>

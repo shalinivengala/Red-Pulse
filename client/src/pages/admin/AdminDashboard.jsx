@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import api from '../../services/api';
-import { LayoutDashboard, Users, FileText, BarChart3, Download, Shield } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, BarChart3, Download } from 'lucide-react';
 
 const sidebarLinks = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -11,7 +11,6 @@ const sidebarLinks = [
   { to: '/admin/requests', label: 'Requests', icon: FileText },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/admin/reports', label: 'Reports', icon: Download },
-  { to: '/admin/blockchain', label: 'Blockchain', icon: Shield },
 ];
 
 const AdminDashboard = () => {

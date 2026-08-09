@@ -3,7 +3,6 @@ import Donor from '../models/Donor.js';
 import QRCode from 'qrcode';
 import { haversineDistance } from '../utils/geoUtils.js';
 import { logActivity } from '../services/activityService.js';
-import { computeCanonicalEventHash, anchorHash } from '../services/blockchainLedgerService.js';
 
 export const createDonor = async (req, res) => {
   try {
@@ -34,37 +33,6 @@ export const createDonor = async (req, res) => {
     donor.checkEligibility();
     await donor.save();
 
-    // Anchor Donor Registration Hash on blockchain
-    try {
-      const user = await User.findById(req.user._id);
-      const timestamp = Date.now();
-      const ledgerEvent = {
-        eventType: 'DONOR_REGISTERED',
-        recordType: 'Donor',
-        recordId: donor._id,
-        actorId: req.user._id,
-        payload: {
-          name: user.name,
-          email: user.email,
-          bloodGroup: user.bloodGroup,
-          city: user.city,
-          age: donor.age,
-          gender: donor.gender,
-          eligible: donor.eligible,
-        },
-        timestamp,
-      };
-
-      const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-      const { chainTxId } = await anchorHash({ ledgerHash });
-
-      donor.ledgerHash = ledgerHash;
-      donor.ledgerTxId = chainTxId;
-      donor.ledgerAnchoredAt = new Date(timestamp);
-      await donor.save();
-    } catch (blockchainErr) {
-      console.warn('Ledger anchoring failed for donor registration (createDonor):', blockchainErr.message);
-    }
 
     if (req.body.bloodGroup) {
       await User.findByIdAndUpdate(req.user._id, {

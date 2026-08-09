@@ -24,19 +24,7 @@ const donationSchema = new mongoose.Schema(
     verifiedAt: { type: Date, default: null },
     verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
 
-    // Full blockchain certificate record (populated after patient verification)
-    blockchainData: {
-      eventType: { type: String, default: '' },
-      certificateId: { type: String, default: '' },
-      anchoredAt: { type: Date, default: null },
-      txId: { type: String, default: '' },
-      hash: { type: String, default: '' },
-    },
 
-    // Blockchain anchoring (hash only)
-    ledgerHash: { type: String, default: '' },
-    ledgerTxId: { type: String, default: '' },
-    ledgerAnchoredAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

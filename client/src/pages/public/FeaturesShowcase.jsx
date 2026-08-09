@@ -221,7 +221,6 @@ const AIFeaturesShowcase = () => {
               <ul className="space-y-2 text-gray-300">
                 <li>✓ Firebase FCM</li>
                 <li>✓ Google Maps API</li>
-                <li>✓ Polygon Blockchain</li>
                 <li>✓ Geolocation API</li>
               </ul>
             </div>

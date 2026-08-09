@@ -7,7 +7,6 @@ import ActivityLog from '../models/ActivityLog.js';
 import { predictBloodDemand } from '../utils/aiRanking.js';
 import PDFDocument from 'pdfkit';
 import { logActivity } from '../services/activityService.js';
-import { computeCanonicalEventHash, anchorHash } from '../services/blockchainLedgerService.js';
 
 export const getDashboardStats = async (req, res) => {
   try {
@@ -102,34 +101,7 @@ export const verifyUser = async (req, res) => {
 
     await logActivity(req.user._id, 'VERIFY_USER', `Verified user ${user._id} to ${isVerified}`, req.ip);
 
-    // Anchor Verification Record on blockchain
-    try {
-      const timestamp = Date.now();
-      const ledgerEvent = {
-        eventType: 'USER_VERIFIED',
-        recordType: 'User',
-        recordId: user._id,
-        actorId: req.user._id,
-        payload: {
-          userId: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          verified: user.verified,
-        },
-        timestamp,
-      };
 
-      const ledgerHash = computeCanonicalEventHash(ledgerEvent);
-      const { chainTxId } = await anchorHash({ ledgerHash });
-
-      user.ledgerHash = ledgerHash;
-      user.ledgerTxId = chainTxId;
-      user.ledgerAnchoredAt = new Date(timestamp);
-      await user.save();
-    } catch (blockchainErr) {
-      console.warn('Ledger anchoring failed for user verification:', blockchainErr.message);
-    }
 
     const responseUser = user.toObject();
     delete responseUser.password;

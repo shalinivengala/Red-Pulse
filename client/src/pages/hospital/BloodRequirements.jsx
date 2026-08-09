@@ -41,7 +41,7 @@ const CertificateModal = ({ donation, onClose }) => {
             </div>
             <div>
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">Donation Complete!</h2>
-              <p className="text-xs text-gray-500">Certificate generated & anchored on blockchain</p>
+              <p className="text-xs text-gray-500">Certificate generated successfully</p>
             </div>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
@@ -69,12 +69,6 @@ const CertificateModal = ({ donation, onClose }) => {
             </div>
           </div>
 
-          {donation.ledgerTxId && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3">
-              <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">⛓ Blockchain Transaction</p>
-              <p className="font-mono text-xs text-blue-800 dark:text-blue-300 break-all">{donation.ledgerTxId}</p>
-            </div>
-          )}
         </div>
 
         <div className="flex gap-3">

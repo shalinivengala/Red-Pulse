@@ -18,10 +18,6 @@ const donorSchema = new mongoose.Schema(
     weight: { type: Number, default: 60 },
     hemoglobinLevel: { type: Number, default: 14 },
 
-    // Blockchain anchoring fields
-    ledgerHash: { type: String, default: '' },
-    ledgerTxId: { type: String, default: '' },
-    ledgerAnchoredAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

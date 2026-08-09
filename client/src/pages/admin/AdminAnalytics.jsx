@@ -4,7 +4,7 @@ import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import api from '../../services/api';
 import { BLOOD_GROUPS } from '../../utils/constants';
-import { LayoutDashboard, Users, FileText, BarChart3, Download, Shield } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, BarChart3, Download } from 'lucide-react';
 
 const sidebarLinks = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -12,7 +12,6 @@ const sidebarLinks = [
   { to: '/admin/requests', label: 'Requests', icon: FileText },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/admin/reports', label: 'Reports', icon: Download },
-  { to: '/admin/blockchain', label: 'Blockchain', icon: Shield },
 ];
 
 const COLORS = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#7c3aed', '#db2777', '#0891b2'];

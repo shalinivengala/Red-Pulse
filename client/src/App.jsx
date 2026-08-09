@@ -49,7 +49,7 @@ import AdminUsers from './pages/admin/AdminUsers';
 import AdminRequests from './pages/admin/AdminRequests';
 import AdminAnalytics from './pages/admin/AdminAnalytics';
 import AdminReports from './pages/admin/AdminReports';
-import AdminBlockchain from './pages/admin/AdminBlockchain';
+
 
 const App = () => {
   const handleSOS = async (data) => {
@@ -133,7 +133,7 @@ const App = () => {
           <Route path="/admin/requests" element={<ProtectedRoute roles={['admin']}><AdminRequests /></ProtectedRoute>} />
           <Route path="/admin/analytics" element={<ProtectedRoute roles={['admin']}><AdminAnalytics /></ProtectedRoute>} />
           <Route path="/admin/reports" element={<ProtectedRoute roles={['admin']}><AdminReports /></ProtectedRoute>} />
-          <Route path="/admin/blockchain" element={<ProtectedRoute roles={['admin']}><AdminBlockchain /></ProtectedRoute>} />
+
         </Routes>
         <EmergencySOSButton onSubmit={handleSOS} />
       </main>

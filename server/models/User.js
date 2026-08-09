@@ -39,10 +39,6 @@ const userSchema = new mongoose.Schema(
     twoFactorSecret: { type: String, default: '' },
     backupCodes: [String],
 
-    // Blockchain anchoring fields for verification records
-    ledgerHash: { type: String, default: '' },
-    ledgerTxId: { type: String, default: '' },
-    ledgerAnchoredAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
