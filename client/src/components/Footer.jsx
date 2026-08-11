@@ -55,9 +55,9 @@ const Footer = () => {
             </p>
             <div className="flex items-center gap-3">
               {[
-                { Icon: Github, href: '#', label: 'GitHub' },
-                { Icon: Twitter, href: '#', label: 'Twitter' },
-                { Icon: Linkedin, href: '#', label: 'LinkedIn' },
+                { Icon: FaGithub, href: '#', label: 'GitHub' },
+                { Icon: FaTwitter, href: '#', label: 'Twitter' },
+                { Icon: FaLinkedin, href: '#', label: 'LinkedIn' },
               ].map(({ Icon, href, label }) => (
                 <a
                   key={label}
