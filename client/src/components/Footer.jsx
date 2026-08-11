@@ -1,5 +1,18 @@
 import { Link } from 'react-router-dom';
-import { Droplets, Heart, Phone, Mail, MapPin, Github, Twitter, Linkedin, ArrowRight } from 'lucide-react';
+import {
+  Droplets,
+  Heart,
+  Phone,
+  Mail,
+  MapPin,
+  ArrowRight
+} from 'lucide-react';
+
+import {
+  FaGithub,
+  FaTwitter,
+  FaLinkedin
+} from 'react-icons/fa';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -86,7 +99,7 @@ const Footer = () => {
           <div>
             <h4 className="text-white font-bold mb-4 text-sm uppercase tracking-wider">Blood Groups</h4>
             <div className="grid grid-cols-4 gap-2 mb-4">
-              {['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(type => (
+              {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(type => (
                 <div
                   key={type}
                   className="text-center py-1.5 rounded-lg text-xs font-black text-white/80
